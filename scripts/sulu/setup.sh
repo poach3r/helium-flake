@@ -36,8 +36,8 @@ write_nix_conf() {
 store = $SCRATCH/nix
 build-dir = $SCRATCH/build
 experimental-features = nix-command flakes
-# Professor's limits: ~16 parallel jobs, one build at a time.
-cores = 16
+# Professor allows ~16 jobs, but 16 Chromium compiles exhaust the 31G of RAM.
+cores = 8
 max-jobs = 1
 sandbox = true
 system-features = big-parallel
@@ -71,7 +71,8 @@ test_sandbox() {
 }
 
 install_crontab() {
-  local line="30 0 * * 6 $REPO_DIR/scripts/sulu/build.sh >> $SCRATCH/logs/cron.log 2>&1"
+  # Pull first so script fixes reach Sulu without a manual pull.
+  local line="30 0 * * 6 { git -C $REPO_DIR pull -q --ff-only; $REPO_DIR/scripts/sulu/build.sh; } >> $SCRATCH/logs/cron.log 2>&1"
   ( crontab -l 2>/dev/null | grep -vF "scripts/sulu/build.sh" || true; echo "$line" ) | crontab -
   log "crontab:"
   crontab -l
