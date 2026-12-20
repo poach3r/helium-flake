@@ -50,12 +50,12 @@ in
       chmod -R u+w $out
 
       # common.nix runs `utils/patches.py . <patches>`; mirror helium-linux's
-      # apply_patches(), which applies the core and the Linux patch trees.
+      # apply_patches(). Since 0.23 the Linux patches live in the core tree.
       mv $out/utils/patches.py $out/utils/patches_real.py
       cat > $out/utils/patches.py <<EOF
       #!${stdenv.shell}
       export PATH="${lib.makeBinPath [patch]}:\$PATH"
-      exec ${python3.interpreter} $out/utils/patches_real.py apply "\$@" $out/platform/patches
+      exec ${python3.interpreter} $out/utils/patches_real.py apply "\$@"
       EOF
       # helium-linux prunes with --keep-build-dependencies; without it the
       # whole of third_party/typescript/ goes, including the patch that
